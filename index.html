@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solo Leveling | نظام الايقاظ</title>
+    <!-- Fonts: Cairo for Arabic UI readability, Orbitron for futuristic numbers -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Overlay Background Elements -->
+    <div class="background-particles" id="particles-js"></div>
+    <div class="system-grid-bg"></div>
+
+    <!-- AUDIO ELEMENTS -->
+    <audio id="sfx-hover" src="assets/hover.mp3"></audio>
+    <audio id="sfx-click" src="assets/click.mp3"></audio>
+    <audio id="sfx-levelup" src="assets/levelup.mp3"></audio>
+    <audio id="sfx-warning" src="assets/warning.mp3"></audio>
+    <audio id="sfx-quest-complete" src="assets/quest_complete.mp3"></audio>
+
+    <!-- AUTHENTICATION SCREEN -->
+    <div id="auth-screen" class="screen-container active">
+        <div class="auth-box holographic-panel">
+            <h1 class="system-title cyber-glitch" data-text="نظام الإيقاظ">نظام الإيقاظ</h1>
+            <p class="system-subtitle">شاشة مصادقة اللاعب</p>
+            
+            <div id="login-form-container" class="form-container active">
+                <form id="login-form">
+                    <div class="input-group">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="login-username" placeholder="اسم الصياد" required autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="login-password" placeholder="شفرة المرور" required>
+                    </div>
+                    <button type="submit" class="cyber-btn primary-btn btn-sfx">
+                        <span>تسجيل الدخول</span>
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <p class="toggle-auth">لاعب جديد؟ <span onclick="toggleAuthForm()" class="btn-sfx">إنشاء حساب</span></p>
+                </form>
+            </div>
+
+            <div id="register-form-container" class="form-container">
+                <form id="register-form">
+                    <div class="input-group">
+                        <i class="fa-solid fa-id-badge"></i>
+                        <input type="text" id="reg-username" placeholder="اختر اسم الصياد" required autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" id="reg-email" placeholder="البريد الإلكتروني للإشعارات" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fa-solid fa-key"></i>
+                        <input type="password" id="reg-password" placeholder="شفرة مرور قوية" required>
+                    </div>
+                    <button type="submit" class="cyber-btn secondary-btn btn-sfx">
+                        <span>الخضوع للإيقاظ</span>
+                        <i class="fa-solid fa-bolt"></i>
+                    </button>
+                    <p class="toggle-auth">تم الإيقاظ مسبقاً؟ <span onclick="toggleAuthForm()" class="btn-sfx">تسجيل الدخول</span></p>
+                </form>
+            </div>
+            
+            <!-- Auth Messages (Error/Success) -->
+            <div id="auth-message" class="system-message hidden"></div>
+
+            <!-- COPYRIGHT NOTICE -->
+            <footer class="auth-footer">
+                <p>&copy; 2026 جميع الحقوق محفوظة | المطور: ابراهيم جاد الله</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="main-dashboard" class="screen-container hidden">
+        
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar holographic-panel">
+            <div class="player-mini-profile">
+                <div class="avatar-wrapper" onclick="document.getElementById('avatar-input').click()">
+                    <img src="https://ui-avatars.com/api/?name=Player&background=2D0A59&color=00E5FF&rounded=true" alt="Player Avatar" id="nav-avatar">
+                    <div class="avatar-overlay"><i class="fa-solid fa-camera"></i></div>
+                </div>
+                <input type="file" id="avatar-input" accept="image/*" class="hidden">
+                <div class="nav-player-info">
+                    <span id="nav-player-name" class="cyber-text">اللاعب</span>
+                    <span id="nav-player-class">رتبة <span id="nav-rank-badge" class="rank-e">E</span></span>
+                </div>
+            </div>
+            
+            <ul class="nav-links">
+                <li class="nav-item active btn-sfx" onclick="switchTab('tab-status')">
+                    <i class="fa-solid fa-address-card"></i> <span>الحالة (Status)</span>
+                </li>
+                <li class="nav-item btn-sfx" onclick="switchTab('tab-quests')">
+                    <i class="fa-solid fa-list-check"></i> <span>المهام (Quests)</span>
+                </li>
+                <li class="nav-item btn-sfx" onclick="switchTab('tab-inventory')">
+                    <i class="fa-solid fa-box-open"></i> <span>الجرد (Inventory)</span>
+                </li>
+                <li class="nav-item btn-sfx" onclick="switchTab('tab-shop')">
+                    <i class="fa-solid fa-store"></i> <span>المتجر (Shop)</span>
+                </li>
+                <li class="nav-item btn-sfx" onclick="switchTab('tab-guild')">
+                    <i class="fa-solid fa-users"></i> <span>النقابة (Guild)</span>
+                </li>
+                <li class="nav-item btn-sfx" onclick="switchTab('tab-rankings')">
+                    <i class="fa-solid fa-trophy"></i> <span>التصنيف (Rankings)</span>
+                </li>
+                <li class="nav-item btn-sfx" onclick="switchTab('tab-logs')">
+                    <i class="fa-solid fa-scroll"></i> <span>السجلات (Logs)</span>
+                </li>
+            </ul>
+            
+            <div class="nav-footer">
+                <button class="cyber-btn danger-btn btn-sfx" onclick="logout()">
+                    <i class="fa-solid fa-right-from-bracket"></i> خروج
+                </button>
+            </div>
+            
+            <div class="sidebar-copyright">
+                v2.0.4 | تطوير ابراهيم جاد الله 🛡️
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+            
+            <!-- TOP BAR -->
+            <header class="top-bar holographic-panel">
+                <div class="resource-bar hp-container">
+                    <div class="resource-label">HP</div>
+                    <div class="resource-track">
+                        <div class="resource-fill hp-fill" id="hp-bar" style="width: 100%"></div>
+                    </div>
+                    <div class="resource-value"><span id="hp-current">1000</span>/<span id="hp-max">1000</span></div>
+                </div>
+                <div class="resource-bar mp-container">
+                    <div class="resource-label">MP</div>
+                    <div class="resource-track">
+                        <div class="resource-fill mp-fill" id="mp-bar" style="width: 100%"></div>
+                    </div>
+                    <div class="resource-value"><span id="mp-current">500</span>/<span id="mp-max">500</span></div>
+                </div>
+                <div class="resource-bar fatigue-container">
+                    <div class="resource-label">التعب</div>
+                    <div class="resource-track">
+                        <div class="resource-fill fatigue-fill" id="fatigue-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="resource-value"><span id="fatigue-current">0</span>/100</div>
+                </div>
+                <div class="currency-display tooltip-wrap">
+                    <i class="fa-solid fa-coins"></i> <span id="gold-amount">0</span> G
+                    <span class="tooltip-text">عملات النظام</span>
+                </div>
+            </header>
+
+            <!-- TAB: STATUS -->
+            <section id="tab-status" class="tab-content active scrollable">
+                <div class="status-header">
+                    <h2 class="section-title">نافذة الحالة</h2>
+                    <div class="level-badge holographic-panel">
+                        <span class="lvl-label">LVL</span>
+                        <span id="player-level" class="lvl-num cyber-text">1</span>
+                    </div>
+                </div>
+
+                <div class="xp-container holographic-panel">
+                    <div class="xp-info">
+                        <span>الخبرة (XP)</span>
+                        <span><span id="xp-current">0</span> / <span id="xp-req">100</span></span>
+                    </div>
+                    <div class="xp-track">
+                        <div class="xp-fill bg-glow" id="xp-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card holographic-panel">
+                        <h3>القوة <span class="stat-eng">(STR)</span></h3>
+                        <div class="stat-value cyber-text" id="stat-str">10</div>
+                        <p class="stat-desc">تزيد بالصلاة والتمارين البدنية</p>
+                        <button class="btn-sfx stat-up-btn hidden" onclick="upgradeStat('str')">+</button>
+                    </div>
+                    <div class="stat-card holographic-panel">
+                        <h3>الرشاقة <span class="stat-eng">(AGI)</span></h3>
+                        <div class="stat-value cyber-text" id="stat-agi">10</div>
+                        <p class="stat-desc">تزيد بالإنجاز السريع للمهام والمشي</p>
+                        <button class="btn-sfx stat-up-btn hidden" onclick="upgradeStat('agi')">+</button>
+                    </div>
+                    <div class="stat-card holographic-panel">
+                        <h3>الذكاء <span class="stat-eng">(INT)</span></h3>
+                        <div class="stat-value cyber-text" id="stat-int">10</div>
+                        <p class="stat-desc">يزيد بالدراسة، القراءة، وحفظ القرآن</p>
+                        <button class="btn-sfx stat-up-btn hidden" onclick="upgradeStat('int')">+</button>
+                    </div>
+                    <div class="stat-card holographic-panel">
+                        <h3>الحيوية <span class="stat-eng">(VIT)</span></h3>
+                        <div class="stat-value cyber-text" id="stat-vit">10</div>
+                        <p class="stat-desc">تزيد بالنوم الجيد وشرب الماء</p>
+                        <button class="btn-sfx stat-up-btn hidden" onclick="upgradeStat('vit')">+</button>
+                    </div>
+                    <div class="stat-card holographic-panel">
+                        <h3>الإدراك <span class="stat-eng">(PER)</span></h3>
+                        <div class="stat-value cyber-text" id="stat-per">10</div>
+                        <p class="stat-desc">يزيد بالأذكار والتأمل والتخطيط</p>
+                        <button class="btn-sfx stat-up-btn hidden" onclick="upgradeStat('per')">+</button>
+                    </div>
+                </div>
+                
+                <div class="ap-container holographic-panel hidden" id="ap-box">
+                    نقاط الخصائص المتاحة: <span id="available-ap" class="cyber-text highlight">0</span>
+                </div>
+                
+                <!-- Equipped Titles / Job -->
+                <div class="player-details class-title-box holographic-panel margin-top-20">
+                    <div class="detail-row">
+                        <span class="label">التخصص:</span>
+                        <span class="value" id="player-job">مبتدئ (لم يوقظ بعد)</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">اللقب:</span>
+                        <span class="value" id="player-title">قاتل التسويف (نشط)</span>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- TAB: QUESTS (Placeholder structure, expanded in JS) -->
+            <section id="tab-quests" class="tab-content hidden scrollable">
+                <h2 class="section-title">سجل المهام</h2>
+                
+                <div class="quest-category">
+                    <h3 class="category-title danger-text"><i class="fa-solid fa-triangle-exclamation"></i> العقوبة اليومية الإجبارية</h3>
+                    <div class="quest-list" id="daily-penalty-quests">
+                        <!-- Penalty Quests rendered via JS -->
+                    </div>
+                </div>
+
+                <div class="quest-category">
+                    <h3 class="category-title"><i class="fa-solid fa-sun"></i> المهام اليومية (Daily Quests)</h3>
+                    <div class="quest-list" id="daily-quests">
+                        <!-- Daily Quests rendered via JS -->
+                    </div>
+                </div>
+                
+                <div class="quest-category">
+                    <h3 class="category-title warning-text"><i class="fa-solid fa-fire"></i> مهام الطوارئ والبوابات (Emergency)</h3>
+                    <div class="quest-list" id="emergency-quests">
+                        <!-- Emergency Quests rendered via JS -->
+                    </div>
+                </div>
+            </section>
+            
+            <!-- TAB: INVENTORY -->
+            <section id="tab-inventory" class="tab-content hidden scrollable">
+                 <h2 class="section-title">الجرد (Inventory)</h2>
+                 <div class="inventory-grid" id="inventory-slots">
+                     <!-- slots rendered via JS -->
+                 </div>
+            </section>
+
+            <!-- TAB: SHOP -->
+            <section id="tab-shop" class="tab-content hidden scrollable">
+                <h2 class="section-title">متجر النظام (System Shop)</h2>
+                <div class="shop-grid" id="shop-items">
+                    <!-- Shop Items rendered via JS -->
+                </div>
+            </section>
+
+            <!-- TAB: RANKINGS -->
+            <section id="tab-rankings" class="tab-content hidden scrollable">
+                <h2 class="section-title">التصنيف العالمي والمحلي 🌍</h2>
+                
+                <div class="ranking-header holographic-panel margin-bottom-20">
+                    <h3>تصنيف صيادي فلسطين 🇵🇸</h3>
+                    <p class="text-muted">نظام الصمود: نقاط إضافية للمرابطين في فلسطين.</p>
+                </div>
+                <div class="ranking-board holographic-panel margin-bottom-20" id="local-rankings">
+                    <!-- Local leaderboards injected here -->
+                </div>
+
+                <div class="ranking-header holographic-panel margin-bottom-20 margin-top-20">
+                    <h3>التصنيف العالمي للـ (Awakened) 🌐</h3>
+                </div>
+                <div class="ranking-board holographic-panel" id="global-rankings">
+                    <!-- Global leaderboards injected here -->
+                </div>
+            </section>
+
+            <!-- TAB: GUILD -->
+            <section id="tab-guild" class="tab-content hidden scrollable">
+                <h2 class="section-title">قاعة النقابات (Guild Hall) 🛡️</h2>
+                
+                <div id="guild-creation-screen" class="holographic-panel margin-bottom-20 text-center">
+                    <h3 class="margin-bottom-10 text-glow-purple">تأسيس نقابة جديدة</h3>
+                    <p class="text-muted margin-bottom-20">لا تنتمي لأي نقابة حالياً. اجمع حلفاءك لمواجهة البوابات الكبرى (Raids).</p>
+                    <div class="input-group" style="max-width: 300px; margin: 0 auto 20px;">
+                        <i class="fa-solid fa-shield"></i>
+                        <input type="text" id="guild-name-input" placeholder="اسم النقابة الملحمي...">
+                    </div>
+                    <button class="cyber-btn secondary-btn btn-sfx" onclick="createGuild()" style="max-width: 200px; margin: 0 auto;">
+                        تأسيس النقابة (1000 G)
+                    </button>
+                </div>
+
+                <div id="guild-dashboard" class="hidden">
+                    <div class="ranking-header holographic-panel margin-bottom-20" style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h3 id="guild-display-name" class="text-glow-purple">اسم النقابة</h3>
+                            <p class="text-muted">المستوى: <span id="guild-level" class="highlight">1</span> | الأعضاء: <span id="guild-members-count">1</span>/5</p>
+                        </div>
+                        <button class="cyber-btn danger-btn btn-sfx" onclick="leaveGuild()" style="width: auto; padding: 10px 20px;">مغادرة</button>
+                    </div>
+
+                    <div class="stats-grid margin-bottom-20">
+                        <div class="stat-card holographic-panel">
+                            <h3>أعضاء النقابة (Members)</h3>
+                            <ul id="guild-members-list" style="list-style: none; padding: 10px 0; color: var(--text-main);">
+                                <!-- Members -->
+                            </ul>
+                            <div class="input-group margin-top-20">
+                                <i class="fa-solid fa-user-plus"></i>
+                                <input type="text" id="invite-member-input" placeholder="اسم الحليف...">
+                            </div>
+                            <button class="cyber-btn primary-btn btn-sfx" onclick="inviteGuildMember()">دعوة للخدمة</button>
+                        </div>
+                        
+                        <div class="stat-card holographic-panel border-danger" style="border-width: 2px;">
+                            <h3 class="danger-text"><i class="fa-solid fa-skull"></i> الغارة المشتركة (Raid)</h3>
+                            <p class="text-muted margin-bottom-10">غارة من الفئة (A). تتطلب التزام جميع الأعضاء بـ (ساعتين عمل عميق يومياً) لمدة 7 أيام.</p>
+                            <p class="margin-bottom-20">المكافأة: <span class="highlight">50,000 XP</span> و لقب <span class="warning-text">"قاهر الدونجون"</span></p>
+                            <button class="cyber-btn danger-btn btn-sfx" onclick="startGuildRaid()" id="raid-btn">
+                                بدء غارة النقابة ⚔️
+                            </button>
+                            <div id="raid-progress-container" class="hidden margin-top-20">
+                                <p class="highlight text-center margin-bottom-10">الغارة جارية: اليوم <span id="raid-day">1</span>/7</p>
+                                <div class="xp-track">
+                                    <div class="xp-fill hp-fill" id="raid-bar" style="width: 14%"></div>
+                                </div>
+                                <button class="cyber-btn secondary-btn btn-sfx margin-top-10" onclick="contributeToRaid()">
+                                    تقديم المساهمة اليومية (+100 XP للنقابة)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: LOGS -->
+            <section id="tab-logs" class="tab-content hidden scrollable">
+                <h2 class="section-title">سجلات النظام (System Logs)</h2>
+                <div class="logs-container holographic-panel" id="system-logs">
+                    <!-- Logs rendered via JS -->
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- GLOBAL MODALS (Level Up, Reward, Penalty) -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div id="level-up-modal" class="system-modal hidden">
+            <h2 class="cyber-glitch text-glow-blue">LEVEL UP!</h2>
+            <p>لقد ارتقيت إلى المستوى <span id="modal-new-level" class="highlight cyber-text">2</span></p>
+            <p>تم استعادة HP و MP بالكامل!</p>
+            <p>تم إضافة 5 نقاط خصائص (AP)</p>
+            <button class="cyber-btn primary-btn btn-sfx" onclick="closeModal()">موافق</button>
+        </div>
+        
+        <div id="reward-modal" class="system-modal hidden">
+            <h2 class="text-glow-purple">إشعار النظام</h2>
+            <p id="reward-text">تم إكمال المهمة! حصلت على 50 XP و 10 عملات ذهبية.</p>
+            <div id="reward-icon-container" class="margin-top-20"></div>
+            <button class="cyber-btn primary-btn btn-sfx margin-top-20" onclick="closeModal()">استلام</button>
+        </div>
+        
+        <div id="penalty-modal" class="system-modal border-danger hidden">
+            <h2 class="danger-text cyber-glitch" data-text="WARNING">تحذير!</h2>
+            <p id="penalty-text">فشلت في إكمال المهمة اليومية! منطقة العقاب قيد التحضير...</p>
+            <button class="cyber-btn danger-btn btn-sfx margin-top-20" onclick="closeModal()">الخضوع للعقاب</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
